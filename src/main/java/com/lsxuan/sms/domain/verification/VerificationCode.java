@@ -85,6 +85,7 @@ public class VerificationCode {
      * Check whether the verification code has expired.
      */
     public boolean isExpired() {
+
         return !LocalDateTime.now().isBefore(this.expiresAt);
     }
 
@@ -92,6 +93,7 @@ public class VerificationCode {
      * Check whether the verification code has been verified.
      */
     public boolean isVerified() {
+
         return this.verifiedAt != null;
     }
 
@@ -99,6 +101,7 @@ public class VerificationCode {
      * Check whether the maximum number of failed attempts has been reached.
      */
     public boolean isLocked() {
+
         return this.failedAttempts >= MAX_FAILED_ATTEMPTS;
     }
 
@@ -106,6 +109,7 @@ public class VerificationCode {
      * Check whether the verification code can still be used.
      */
     public boolean isUsable() {
+
         return !isExpired() && !isVerified() && !isLocked();
     }
 
