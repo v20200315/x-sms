@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: x-sms
+
+  profiles:
+    active: dev
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/x-company}
+          audiences:
+            - x-sms-frontend

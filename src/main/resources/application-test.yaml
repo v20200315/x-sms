@@ -1,0 +1,8 @@
+server:
+  port: 5052
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/x_sms?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456
