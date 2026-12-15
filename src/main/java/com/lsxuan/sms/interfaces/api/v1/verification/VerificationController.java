@@ -34,11 +34,11 @@ public class VerificationController {
     }
 
     @PostMapping
-    public SendVerificationCodeResponse send(@Valid @RequestBody SendVerificationCodeRequest request) {
+    public ResponseEntity<SendVerificationCodeResponse> send(@Valid @RequestBody SendVerificationCodeRequest request) {
 
         verificationCodeApplicationService.requestVerificationCode(request.phone(), request.purpose());
-        return new SendVerificationCodeResponse(true, "Verification code requested.", EXPIRES_IN_SECONDS,
-            RETRY_AFTER_SECONDS);
+        return ResponseEntity.ok(new SendVerificationCodeResponse(true, "Verification code requested.",
+            EXPIRES_IN_SECONDS, RETRY_AFTER_SECONDS));
     }
 
     @PostMapping("/verify")
