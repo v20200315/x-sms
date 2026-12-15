@@ -90,6 +90,18 @@ curl -s http://localhost:5052/api/v1/users/me \
 
 ## Test
 
+Unit tests need JDK 21. If `java -version` is not 21, Maven compiles against the wrong JDK and the build fails. Point `JAVA_HOME` at a JDK 21 install, then run the suite from the project root:
+
 ```bash
+export JAVA_HOME="$HOME/.sdkman/candidates/java/21.0.12-tem"
+export PATH="$JAVA_HOME/bin:$PATH"
 ./mvnw test
 ```
+
+Run one test class:
+
+```bash
+./mvnw test -Dtest=VerificationCodeTest
+```
+
+In IntelliJ, set the project SDK to JDK 21, open the test class, and use the run icon next to the class or a single test method.
