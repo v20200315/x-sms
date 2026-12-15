@@ -22,13 +22,17 @@ public class VerificationCodeRepositoryImpl implements VerificationCodeRepositor
     @Override
     public void save(VerificationCode verificationCode) {
 
-        verificationCodeMapper.insert(toDO(verificationCode));
+        if (verificationCodeMapper.insert(toDO(verificationCode)) != 1) {
+            throw new IllegalStateException("Verification code could not be saved.");
+        }
     }
 
     @Override
     public void update(VerificationCode verificationCode) {
 
-        verificationCodeMapper.updateById(toDO(verificationCode));
+        if (verificationCodeMapper.updateById(toDO(verificationCode)) != 1) {
+            throw new IllegalStateException("Verification code could not be updated.");
+        }
     }
 
     @Override
@@ -36,9 +40,11 @@ public class VerificationCodeRepositoryImpl implements VerificationCodeRepositor
 
         LambdaQueryWrapper<VerificationCodeDO> query = new LambdaQueryWrapper<>();
 
+        // Hold the candidate rows until the verification transaction saves the result.
         query.eq(VerificationCodeDO::getPhone, phone).eq(VerificationCodeDO::getPurpose, purpose)
             .gt(VerificationCodeDO::getExpiresAt, LocalDateTime.now()).isNull(VerificationCodeDO::getVerifiedAt)
-            .orderByDesc(VerificationCodeDO::getCreatedAt).orderByDesc(VerificationCodeDO::getId);
+            .orderByDesc(VerificationCodeDO::getCreatedAt).orderByDesc(VerificationCodeDO::getId)
+            .last("FOR UPDATE");
 
         return verificationCodeMapper.selectList(query).stream().map(this::toDomain).filter(VerificationCode::isUsable)
             .findFirst();

@@ -45,6 +45,26 @@ Override the issuer when Keycloak is not on localhost:
 export KEYCLOAK_ISSUER_URI=http://localhost:8080/realms/x-company
 ```
 
+### Verification-code HMAC secret
+
+Startup requires `x-sms.security.verification-code.secret`, which reads `SMS_VERIFICATION_HMAC_SECRET`
+from the environment. The value must be non-blank and at least 32 UTF-8 bytes.
+
+For local development, set a randomly generated secret before starting the application:
+
+```bash
+export SMS_VERIFICATION_HMAC_SECRET="$(openssl rand -base64 32)"
+```
+
+In production, generate a separate random secret and inject it from your secret manager as
+`SMS_VERIFICATION_HMAC_SECRET`. Keep it out of source control and use the same value across
+replicas. Changing the secret invalidates codes issued with the previous one.
+
+### Mock SMS delivery
+
+The verification workflow uses a mock SMS provider. It logs the recipient phone number and a
+masked message, makes no external calls, and does not send an actual SMS.
+
 ## Run
 
 ```bash
@@ -76,6 +96,8 @@ java -jar target/x-sms-1.0.0-SNAPSHOT.jar
 | --- | --- | --- | --- |
 | `GET` | `/` | public | Health-style status payload |
 | `GET` | `/api/v1/users/me` | Bearer JWT | Current user from the access token (`sub`, `preferred_username`, `email`, issuer) |
+| `POST` | `/api/v1/sms/verifications` | Bearer JWT | Request a verification code |
+| `POST` | `/api/v1/sms/verifications/verify` | Bearer JWT | Verify a submitted code |
 
 Example:
 
@@ -87,6 +109,26 @@ curl -s http://localhost:5052/api/v1/users/me \
 ```
 
 `/api/**` requires a valid JWT. Other paths are public. The API is stateless and does not use cookie sessions.
+
+### SMS verification
+
+```bash
+curl -i http://localhost:5052/api/v1/sms/verifications \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"phone":"13800138000","purpose":"REGISTRATION"}'
+
+curl -i http://localhost:5052/api/v1/sms/verifications/verify \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"phone":"13800138000","purpose":"REGISTRATION","code":"123456"}'
+```
+
+The request response reports `expiresIn: 300` and `retryAfter: 60`, both in seconds.
+`retryAfter` is advisory; it is not enforced as a rate limit.
+Verification returns `200` for a match or `422` for an incorrect or unavailable code.
+Invalid request data returns `400`. With the mock provider, `123456` is only an example:
+the generated code is neither returned nor visible in the logs.
 
 ## Test
 

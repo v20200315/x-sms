@@ -12,3 +12,11 @@ spring:
           issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/x-company}
           audiences:
             - x-sms-frontend
+
+mybatis-plus:
+  type-handlers-package: com.lsxuan.sms.infrastructure.persistence.typehandler
+
+x-sms:
+  security:
+    verification-code:
+      secret: ${SMS_VERIFICATION_HMAC_SECRET:tcWDiLyk9+XYDgyPHVVUSR7mr3NH9NbJbG27mZzl6oU=}

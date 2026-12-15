@@ -1,9 +1,9 @@
 package com.lsxuan.sms.infrastructure.persistence.verification;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.lsxuan.sms.domain.verification.VerificationPurpose;
-import com.lsxuan.sms.infrastructure.persistence.typehandler.UUIDTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -15,7 +15,7 @@ import java.util.UUID;
 @TableName(value = "x_sms_verification_code", autoResultMap = true)
 public class VerificationCodeDO {
 
-    @TableField(typeHandler = UUIDTypeHandler.class)
+    @TableId(type = IdType.INPUT)
     private UUID id;
 
     /**
