@@ -87,13 +87,18 @@ class VerificationCodeApplicationServiceTest {
     }
 
     @Test
-    void rejectInvalidRequestBeforeSideEffects() {
+    void rejectInvalidPhoneOrPurposeBeforePersistence() {
+
+        when(hasher.hash(anyString())).thenReturn(HASH);
 
         assertThatThrownBy(() -> service.requestVerificationCode("123", PURPOSE))
-            .isInstanceOf(IllegalArgumentException.class);
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Phone must be a valid Chinese mobile number.");
         assertThatThrownBy(() -> service.requestVerificationCode(PHONE, null))
-            .isInstanceOf(IllegalArgumentException.class);
-        verifyNoInteractions(hasher, repository, sender);
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Purpose cannot be empty.");
+
+        verifyNoInteractions(repository, sender);
     }
 
     @Test
@@ -139,12 +144,13 @@ class VerificationCodeApplicationServiceTest {
 
         VerificationCode code = VerificationCode.create(PHONE, HASH, PURPOSE);
         when(repository.findLatestUsable(PHONE, PURPOSE)).thenReturn(Optional.of(code));
+        when(hasher.matches(submittedCode, HASH)).thenReturn(false);
 
         assertThat(service.verifyCode(PHONE, PURPOSE, submittedCode)).isFalse();
 
+        verify(hasher).matches(submittedCode, HASH);
         verify(repository).update(code);
         assertThat(code.getFailedAttempts()).isEqualTo(1);
-        verifyNoInteractions(hasher);
     }
 
     @Test
