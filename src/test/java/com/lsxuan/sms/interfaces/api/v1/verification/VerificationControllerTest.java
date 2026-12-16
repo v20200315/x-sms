@@ -12,7 +12,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.BadJwtException;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -60,7 +59,7 @@ class VerificationControllerTest {
     @Test
     void requestCodeSuccessfully() throws Exception {
 
-        mockMvc.perform(authenticatedPost(BASE_PATH, SEND_BODY))
+        mockMvc.perform(jsonPost(BASE_PATH, SEND_BODY))
             .andExpect(status().isOk())
             .andExpect(content().json("""
                 {"success":true,"message":"Verification code requested.","expiresIn":300,"retryAfter":60}
@@ -78,7 +77,7 @@ class VerificationControllerTest {
     })
     void rejectInvalidSendRequest(String body) throws Exception {
 
-        mockMvc.perform(authenticatedPost(BASE_PATH, body))
+        mockMvc.perform(jsonPost(BASE_PATH, body))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.detail").value("Invalid verification request."));
 
@@ -90,7 +89,7 @@ class VerificationControllerTest {
 
         when(service.verifyCode(PHONE, PURPOSE, CODE)).thenReturn(true);
 
-        mockMvc.perform(authenticatedPost(VERIFY_PATH, VERIFY_BODY))
+        mockMvc.perform(jsonPost(VERIFY_PATH, VERIFY_BODY))
             .andExpect(status().isOk())
             .andExpect(content().json("""
                 {"success":true,"message":"Verification code verified."}
@@ -104,7 +103,7 @@ class VerificationControllerTest {
 
         when(service.verifyCode(PHONE, PURPOSE, CODE)).thenReturn(false);
 
-        mockMvc.perform(authenticatedPost(VERIFY_PATH, VERIFY_BODY))
+        mockMvc.perform(jsonPost(VERIFY_PATH, VERIFY_BODY))
             .andExpect(status().is(422))
             .andExpect(content().json("""
                 {"success":false,"message":"Verification code is invalid or unavailable."}
@@ -123,7 +122,7 @@ class VerificationControllerTest {
     })
     void rejectInvalidVerifyRequest(String body) throws Exception {
 
-        mockMvc.perform(authenticatedPost(VERIFY_PATH, body))
+        mockMvc.perform(jsonPost(VERIFY_PATH, body))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.detail").value("Invalid verification request."));
 
@@ -136,21 +135,22 @@ class VerificationControllerTest {
         String internalMessage = "Provider failed for internal message";
         doThrow(new IllegalStateException(internalMessage)).when(service).requestVerificationCode(PHONE, PURPOSE);
 
-        mockMvc.perform(authenticatedPost(BASE_PATH, SEND_BODY))
+        mockMvc.perform(jsonPost(BASE_PATH, SEND_BODY))
             .andExpect(status().isInternalServerError())
             .andExpect(jsonPath("$.detail").value("The verification request could not be completed."))
             .andExpect(content().string(not(containsString(internalMessage))));
     }
 
     @Test
-    void requireAuthenticationForBothRoutes() throws Exception {
+    void allowAnonymousVerificationRequests() throws Exception {
 
-        mockMvc.perform(post(BASE_PATH).contentType(MediaType.APPLICATION_JSON).content(SEND_BODY))
-            .andExpect(status().isUnauthorized());
-        mockMvc.perform(post(VERIFY_PATH).contentType(MediaType.APPLICATION_JSON).content(VERIFY_BODY))
-            .andExpect(status().isUnauthorized());
+        when(service.verifyCode(PHONE, PURPOSE, CODE)).thenReturn(true);
 
-        verifyNoInteractions(service);
+        mockMvc.perform(jsonPost(BASE_PATH, SEND_BODY)).andExpect(status().isOk());
+        mockMvc.perform(jsonPost(VERIFY_PATH, VERIFY_BODY)).andExpect(status().isOk());
+
+        verify(service).requestVerificationCode(PHONE, PURPOSE);
+        verify(service).verifyCode(PHONE, PURPOSE, CODE);
     }
 
     @Test
@@ -163,11 +163,9 @@ class VerificationControllerTest {
         verifyNoInteractions(service);
     }
 
-    private MockHttpServletRequestBuilder authenticatedPost(String path, String body) {
+    private static MockHttpServletRequestBuilder jsonPost(String path, String body) {
 
-        when(jwtDecoder.decode(TOKEN)).thenReturn(Jwt.withTokenValue(TOKEN)
-            .header("alg", "RS256").subject("test-user").build());
-        return postWithToken(path, body);
+        return post(path).contentType(MediaType.APPLICATION_JSON).content(body);
     }
 
     private static MockHttpServletRequestBuilder postWithToken(String path, String body) {

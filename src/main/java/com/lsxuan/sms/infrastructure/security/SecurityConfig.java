@@ -3,6 +3,7 @@ package com.lsxuan.sms.infrastructure.security;
 import java.util.List;
 
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -36,6 +37,11 @@ public class SecurityConfig {
                     "/",
                     "/error",
                     "/favicon.ico"
+                ).permitAll()
+
+                .requestMatchers(HttpMethod.POST,
+                    "/api/v1/sms/verifications",
+                    "/api/v1/sms/verifications/verify"
                 ).permitAll()
 
                 .requestMatchers("/api/**").authenticated()

@@ -96,8 +96,8 @@ java -jar target/x-sms-1.0.0-SNAPSHOT.jar
 | --- | --- | --- | --- |
 | `GET` | `/` | public | Health-style status payload |
 | `GET` | `/api/v1/users/me` | Bearer JWT | Current user from the access token (`sub`, `preferred_username`, `email`, issuer) |
-| `POST` | `/api/v1/sms/verifications` | Bearer JWT | Request a verification code |
-| `POST` | `/api/v1/sms/verifications/verify` | Bearer JWT | Verify a submitted code |
+| `POST` | `/api/v1/sms/verifications` | public | Request a verification code |
+| `POST` | `/api/v1/sms/verifications/verify` | public | Verify a submitted code |
 
 Example:
 
@@ -108,18 +108,16 @@ curl -s http://localhost:5052/api/v1/users/me \
   -H "Authorization: Bearer $ACCESS_TOKEN"
 ```
 
-`/api/**` requires a valid JWT. Other paths are public. The API is stateless and does not use cookie sessions.
+`/api/**` requires a valid JWT, except the two SMS verification posts. Those are public because registration, login, and password reset happen before a token exists. The API is stateless and does not use cookie sessions.
 
 ### SMS verification
 
 ```bash
 curl -i http://localhost:5052/api/v1/sms/verifications \
-  -H "Authorization: Bearer $ACCESS_TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"phone":"13800138000","purpose":"REGISTRATION"}'
 
 curl -i http://localhost:5052/api/v1/sms/verifications/verify \
-  -H "Authorization: Bearer $ACCESS_TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"phone":"13800138000","purpose":"REGISTRATION","code":"123456"}'
 ```
