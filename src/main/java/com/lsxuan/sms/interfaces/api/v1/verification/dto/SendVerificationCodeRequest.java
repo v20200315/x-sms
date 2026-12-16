@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 public record SendVerificationCodeRequest(
-    @NotNull @Pattern(regexp = "1[3-9][0-9]{9}") String phone,
-    @NotNull VerificationPurpose purpose
-) {
+    @NotNull(message = "Phone must be a valid Chinese mobile number.") @Pattern(regexp = "1[3-9][0-9]{9}",
+        message = "Phone must be a valid Chinese mobile number.") String phone,
+    @NotNull(message = "Purpose cannot be empty.") VerificationPurpose purpose) {
 }
