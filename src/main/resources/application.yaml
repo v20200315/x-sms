@@ -12,6 +12,10 @@ spring:
           issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/x-company}
           audiences:
             - x-sms-frontend
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-mysql.sql
 
 mybatis-plus:
   type-handlers-package: com.lsxuan.sms.infrastructure.persistence.typehandler

@@ -11,6 +11,6 @@ public class MockSmsProvider implements SmsProvider {
     @Override
     public void send(String phone, String message) {
 
-        log.info("Mock SMS delivery simulated: phone={}, message=[masked]", phone);
+        log.info("Mock SMS delivery simulated: phone={}, message={}", phone, message);
     }
 }
